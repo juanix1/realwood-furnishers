@@ -16,6 +16,8 @@ export interface Product {
   description: string | null
   price: number
   images: string[]
+  /** Ordered photo sequence used by the interactive 360-degree viewer. */
+  rotation_images?: string[]
   specifications: Record<string, string>
   materials: string | null
   dimensions: string | null

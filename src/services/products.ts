@@ -10,6 +10,7 @@ function normalize(row: Record<string, unknown>): Product {
     ...r,
     price: Number(r.price),
     images: Array.isArray(r.images) ? r.images : [],
+    rotation_images: Array.isArray(r.rotation_images) ? r.rotation_images : [],
     specifications: r.specifications && typeof r.specifications === 'object' ? r.specifications : {},
   }
 }

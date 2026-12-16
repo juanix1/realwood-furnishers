@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ChevronRight, MessageCircle, Phone, Ruler, Mail } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
 import ProductImage from '../components/ProductImage'
+import RotationViewer from '../components/RotationViewer'
 import { ErrorState, Spinner } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -86,6 +87,12 @@ export default function ProductDetail() {
               </ul>
             )}
           </div>
+
+          {(p.rotation_images?.length ?? 0) >= 2 && (
+            <div className="lg:col-span-2">
+              <RotationViewer images={p.rotation_images ?? []} title={p.name} />
+            </div>
+          )}
 
           {/* Info */}
           <div>
