@@ -88,9 +88,9 @@ export default function ProductDetail() {
             )}
           </div>
 
-          {p.rotation_images.length >= 2 && (
+          {(p.rotation_images?.length ?? 0) >= 2 && (
             <div className="lg:col-span-2">
-              <RotationViewer images={p.rotation_images} title={p.name} />
+              <RotationViewer images={p.rotation_images ?? []} title={p.name} />
             </div>
           )}
 
