@@ -25,6 +25,7 @@ export default function ProductForm({ product, categories, onCancel, onSaved }: 
   const [dimensions, setDimensions] = useState(product?.dimensions ?? '')
   const [specs, setSpecs] = useState(product ? specsToText(product.specifications) : '')
   const [images, setImages] = useState<string[]>(product?.images ?? [])
+  const [rotationImages, setRotationImages] = useState<string[]>(product?.rotation_images ?? [])
   const [imageUrl, setImageUrl] = useState('')
   const [isFeatured, setIsFeatured] = useState(product?.is_featured ?? false)
   const [isActive, setIsActive] = useState(product?.is_active ?? true)
@@ -53,6 +54,25 @@ export default function ProductForm({ product, categories, onCancel, onSaved }: 
       setImages((prev) => [...prev, ...uploaded])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  async function onRotationFiles(files: FileList | null) {
+    if (!files || files.length === 0) return
+    setError('')
+    setUploading(true)
+    try {
+      const uploaded: string[] = []
+      for (const file of Array.from(files)) {
+        const problem = validateImageFile(file)
+        if (problem) throw new Error(`${file.name}: ${problem}`)
+        uploaded.push(await uploadImage('product-images', file, 'rotation-frames'))
+      }
+      setRotationImages((prev) => [...prev, ...uploaded])
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '360 photo upload failed.')
     } finally {
       setUploading(false)
     }
@@ -90,6 +110,7 @@ export default function ProductForm({ product, categories, onCancel, onSaved }: 
         dimensions: dimensions.trim() || null,
         specifications: parseSpecs(specs),
         images,
+        rotation_images: rotationImages,
         is_featured: isFeatured,
         is_active: isActive,
         in_stock: inStock,
@@ -171,6 +192,32 @@ export default function ProductForm({ product, categories, onCancel, onSaved }: 
         <div className="flex gap-2">
           <input className="input" type="url" placeholder="…or paste an image link" aria-label="Image link" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} />
           <button type="button" className="btn-outline shrink-0" onClick={addUrl}><Plus className="h-4 w-4" aria-hidden="true" /> Add</button>
+        </div>
+      </div>
+
+      <div className="card space-y-4 p-6">
+        <div>
+          <h2 className="font-sans text-sm font-semibold uppercase tracking-wider">360° rotation photos</h2>
+          <p className="mt-1 text-xs text-charcoal-500">Upload photos in the order they were taken around the sofa. Use at least 12–24 evenly spaced angles for a smooth rotation. Customers will drag the image left or right.</p>
+        </div>
+        {rotationImages.length > 0 && (
+          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+            {rotationImages.map((src, i) => (
+              <li key={src + i} className="relative">
+                <ProductImage src={src} alt={`Rotation frame ${i + 1}`} className="aspect-square w-full rounded-xl" />
+                <span className="absolute left-1 top-1 rounded bg-charcoal-900/80 px-1.5 py-0.5 text-[10px] text-white">{i + 1}</span>
+                <button type="button" aria-label={`Remove rotation frame ${i + 1}`} onClick={() => setRotationImages((prev) => prev.filter((_, idx) => idx !== i))} className="absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-red-700 shadow"><Trash2 className="h-3 w-3" aria-hidden="true" /></button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="btn-dark cursor-pointer !py-2.5">
+            {uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Upload className="h-4 w-4" aria-hidden="true" />}
+            {uploading ? 'Uploading…' : 'Upload 360° photos'}
+            <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploading} onChange={(e) => { void onRotationFiles(e.target.files); e.target.value = '' }} />
+          </label>
+          <span className="text-xs text-charcoal-500">JPG, PNG, WebP or AVIF, up to 5 MB each.</span>
         </div>
       </div>
 
